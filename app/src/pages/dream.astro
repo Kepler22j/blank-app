@@ -1,0 +1,141 @@
+---
+const year = new Date().getFullYear();
+---
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>เล่าฝันด้วยเสียง — มูแอนด์บุญ</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&family=Noto+Serif+Thai:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    body{font-family:'Sarabun',system-ui,sans-serif;color:#1c1410;
+      background:radial-gradient(1200px 500px at 50% -10%,#fff3d6 0%,transparent 60%),linear-gradient(180deg,#fbf4e6,#f3e7cf);}
+    .serif{font-family:'Noto Serif Thai',serif}
+    @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(122,31,43,.5)}50%{box-shadow:0 0 0 14px rgba(122,31,43,0)}}
+    .rec{animation:pulse 1.2s infinite}
+  </style>
+</head>
+<body class="min-h-screen">
+  <main class="max-w-md mx-auto px-5 py-10">
+    <a href="/" class="text-sm text-stone-500">← กลับหน้าแรก</a>
+    <h1 class="text-2xl font-bold serif text-[#7a1f2b] mt-3 text-center">😴 เล่าฝันด้วยเสียง</h1>
+    <p class="text-center text-stone-600 text-sm mt-1">กดไมค์แล้วเล่าว่าเมื่อคืนฝันเห็นอะไร เราจะแปลงเป็นเลข</p>
+
+    <!-- quota badge -->
+    <div class="text-center mt-3">
+      <span id="quota" class="inline-block text-xs bg-white px-3 py-1 rounded-full ring-1 ring-amber-300 text-[#85540b]"></span>
+    </div>
+
+    <!-- mic -->
+    <div class="text-center mt-6">
+      <button id="mic" class="w-20 h-20 rounded-full bg-[#7a1f2b] text-white text-3xl grid place-items-center mx-auto disabled:opacity-40">🎤</button>
+      <div id="status" class="text-sm text-stone-500 mt-2">แตะเพื่อพูด</div>
+    </div>
+
+    <!-- confirmation step -->
+    <div id="confirm" class="hidden mt-6 bg-white/85 rounded-2xl ring-1 ring-amber-200 p-5">
+      <div class="text-sm text-stone-500">คุณฝันว่า:</div>
+      <div id="heard" class="text-lg font-semibold mt-1"></div>
+      <div class="mt-2">
+        <textarea id="edit" class="hidden w-full rounded-lg border border-stone-300 p-2 text-sm" rows="2"></textarea>
+      </div>
+      <div class="flex gap-2 mt-4">
+        <button id="yes" class="flex-1 bg-[#7a1f2b] text-white font-semibold py-2.5 rounded-xl">✅ ใช่ ทำนายเลย</button>
+        <button id="editBtn" class="px-4 bg-white ring-1 ring-stone-300 rounded-xl">✏️ แก้ไข</button>
+      </div>
+    </div>
+
+    <!-- result -->
+    <div id="result" class="hidden mt-6 bg-amber-50 rounded-2xl ring-1 ring-amber-200 p-5">
+      <div class="text-xs uppercase tracking-wide text-[#b9892f] font-semibold">เลขจากความฝัน</div>
+      <div id="dreamNums" class="mt-2 space-y-1 text-sm"></div>
+      <button id="readAloud" class="mt-4 w-full bg-[#c79a3a] text-white font-semibold py-2.5 rounded-xl">🎧 อ่านผลให้ฟัง</button>
+      <p class="mt-3 text-[11px] text-stone-400">เพื่อความเพลิดเพลินและกำลังใจ ไม่รับประกันการถูกรางวัล และไม่เกี่ยวข้องกับการพนัน</p>
+    </div>
+
+    <!-- paywall -->
+    <div id="paywall" class="hidden mt-6 bg-white rounded-2xl ring-1 ring-amber-300 p-5 text-center">
+      <div class="text-3xl">🔒</div>
+      <div class="font-semibold mt-1">คุณใช้เสียงครบ 3 ครั้งแล้ว</div>
+      <p class="text-sm text-stone-500 mt-1">สมัครเพื่อพูดได้ไม่จำกัด + อ่านผลให้ฟังทุกฟีเจอร์</p>
+      <button id="subscribe" class="mt-3 w-full bg-[#7a1f2b] text-white font-semibold py-3 rounded-xl">สมัคร Plus 199฿/เดือน</button>
+      <button id="pretendSub" class="mt-2 text-xs text-stone-400 underline">(เดโม: ปลดล็อกชั่วคราว)</button>
+    </div>
+
+    <footer class="text-center text-xs text-stone-400 py-8">© {year} มูแอนด์บุญ · ต้นแบบ MVP</footer>
+  </main>
+
+  <script>
+    import { listen, speak, sttSupported, canUseVoice, recordVoiceUse, voiceUsesLeft, dreamToNumbers, FREE_VOICE_USES } from '../lib/voice.js';
+
+    const $ = (id) => document.getElementById(id);
+    let heardText = '';
+
+    function refreshQuota() {
+      const left = (localStorage.getItem('mb_subscribed') === '1') ? '∞' : voiceUsesLeft();
+      $('quota').textContent = '🎤 เสียงฟรีเหลือ: ' + left + (left === '∞' ? '' : ' / ' + FREE_VOICE_USES + ' ครั้ง');
+    }
+    refreshQuota();
+
+    if (!sttSupported()) {
+      $('status').textContent = 'อุปกรณ์นี้ยังไม่รองรับเสียง (ลองเปิดด้วย Chrome) — พิมพ์ได้ที่หน้าแรก';
+    }
+
+    $('mic').addEventListener('click', () => {
+      if (!canUseVoice()) { $('paywall').classList.remove('hidden'); return; }
+      $('status').textContent = 'กำลังฟัง... พูดได้เลย';
+      $('mic').classList.add('rec');
+      listen('th-TH',
+        (text) => {
+          $('mic').classList.remove('rec');
+          $('status').textContent = 'แตะเพื่อพูดอีกครั้ง';
+          recordVoiceUse(); refreshQuota();
+          heardText = text;
+          $('heard').textContent = '“' + text + '”';
+          $('confirm').classList.remove('hidden');
+          $('result').classList.add('hidden');
+        },
+        (err) => {
+          $('mic').classList.remove('rec');
+          $('status').textContent = (err === 'unsupported') ? 'ไม่รองรับเสียงบนอุปกรณ์นี้' : 'ฟังไม่ชัด ลองใหม่อีกครั้ง';
+        });
+    });
+
+    $('editBtn').addEventListener('click', () => {
+      const ed = $('edit');
+      ed.classList.toggle('hidden');
+      ed.value = heardText;
+      ed.focus();
+      ed.oninput = () => { heardText = ed.value; $('heard').textContent = '“' + ed.value + '”'; };
+    });
+
+    $('yes').addEventListener('click', () => {
+      const hits = dreamToNumbers(heardText);
+      $('dreamNums').innerHTML = hits.map(h =>
+        '<div>• <b>' + h.keyword + '</b> → ' +
+        h.numbers.map(n => '<span class="inline-block bg-[#7a1f2b] text-white rounded px-2 py-0.5 mx-0.5">' + n + '</span>').join('') +
+        '</div>').join('');
+      $('result').classList.remove('hidden');
+      $('confirm').classList.add('hidden');
+    });
+
+    $('readAloud').addEventListener('click', () => {
+      const hits = dreamToNumbers(heardText);
+      const txt = 'จากความฝันของคุณเรื่อง ' + heardText + ' เลขแนะนำคือ ' +
+        hits.map(h => h.numbers.join(' ')).join(' และ ') + ' ขอให้เป็นกำลังใจนะคะ';
+      speak(txt, 'th-TH');
+    });
+
+    $('subscribe').addEventListener('click', () => {
+      // TODO(wire payment): open real checkout / Stripe / Omise here.
+      alert('เดโม: ต่อ payment gateway จริงตรงนี้');
+    });
+    $('pretendSub').addEventListener('click', () => {
+      localStorage.setItem('mb_subscribed', '1');
+      $('paywall').classList.add('hidden'); refreshQuota();
+    });
+  </script>
+</body>
+</html>

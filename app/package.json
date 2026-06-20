@@ -1,0 +1,14 @@
+{
+  "name": "spiritual-astro-landing",
+  "type": "module",
+  "version": "0.1.0",
+  "description": "Validation landing for the Spiritual / Merit platform — Kau Cim shake + temple recommend + lead capture",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview"
+  },
+  "dependencies": {
+    "astro": "^4.16.18"
+  }
+}

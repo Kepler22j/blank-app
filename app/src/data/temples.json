@@ -1,0 +1,80 @@
+[
+  {
+    "id": "wong_tai_sin_hk",
+    "slug": "wong-tai-sin",
+    "name": "Wong Tai Sin (หวังต้าเซียน)",
+    "name_en": "Wong Tai Sin Temple",
+    "country": "HK",
+    "city": "Hong Kong",
+    "rating": 4.8,
+    "rituals": ["kau_cim", "fortune", "guidance"],
+    "best_intents": ["career", "travel", "decision"],
+    "strength": 5,
+    "reason_th": "ขึ้นชื่อเรื่องเซียมซี่แม่นทั่วโลก เหมาะกับการเริ่มต้นใหม่ งาน และการไปต่างประเทศ"
+  },
+  {
+    "id": "wat_mangkon_bkk",
+    "slug": "wat-mangkon",
+    "name": "วัดมังกรกมลาวาส (เล่งเน่ยยี่)",
+    "name_en": "Wat Mangkon Kamalawat",
+    "country": "TH",
+    "city": "Bangkok",
+    "rating": 4.7,
+    "rituals": ["seam_si", "luck", "blessing"],
+    "best_intents": ["money", "career", "general", "luck"],
+    "strength": 4,
+    "reason_th": "วัดจีนใหญ่ที่สุดในกรุงเทพฯ สายโชคลาภ–การงาน เดินทางสะดวกสำหรับคนไทย"
+  },
+  {
+    "id": "chao_pho_suea_bkk",
+    "slug": "chao-pho-suea",
+    "name": "ศาลเจ้าพ่อเสือ",
+    "name_en": "Chao Pho Suea Shrine",
+    "country": "TH",
+    "city": "Bangkok",
+    "rating": 4.6,
+    "rituals": ["kau_cim", "decision"],
+    "best_intents": ["decision", "career", "money"],
+    "strength": 5,
+    "reason_th": "ความเชื่อแรงเรื่องการตัดสินใจ เปลี่ยนงาน และเรื่องเสี่ยงทางธุรกิจ"
+  },
+  {
+    "id": "wat_pai_ngern_bkk",
+    "slug": "wat-pai-ngern",
+    "name": "วัดไผ่เงิน",
+    "name_en": "Wat Pai Ngern",
+    "country": "TH",
+    "city": "Bangkok",
+    "rating": 4.4,
+    "rituals": ["luck", "blessing"],
+    "best_intents": ["money", "luck"],
+    "strength": 4,
+    "reason_th": "สายโชคลาภ–เงินทอง เหมาะกับการขอพรเรื่องการเงิน"
+  },
+  {
+    "id": "wat_sothon_cco",
+    "slug": "wat-sothon",
+    "name": "วัดโสธรวรารามวรวิหาร",
+    "name_en": "Wat Sothon",
+    "country": "TH",
+    "city": "Chachoengsao",
+    "rating": 4.7,
+    "rituals": ["blessing", "luck"],
+    "best_intents": ["money", "luck", "general", "health"],
+    "strength": 4,
+    "reason_th": "หลวงพ่อโสธรศักดิ์สิทธิ์ สายขอพรโชคลาภ สุขภาพ และความสำเร็จ"
+  },
+  {
+    "id": "wat_kalyanamit_bkk",
+    "slug": "wat-kalyanamit",
+    "name": "วัดกัลยาณมิตร",
+    "name_en": "Wat Kalyanamit",
+    "country": "TH",
+    "city": "Bangkok",
+    "rating": 4.5,
+    "rituals": ["blessing", "guidance"],
+    "best_intents": ["love", "travel", "general"],
+    "strength": 3,
+    "reason_th": "ขอพรเรื่องมิตรภาพ ความรัก และการเดินทางปลอดภัย"
+  }
+]

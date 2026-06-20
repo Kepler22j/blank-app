@@ -1,0 +1,281 @@
+---
+// Spiritual / Merit platform — validation landing (Astro)
+// Frontmatter runs at build time. Interactivity lives in the bundled <script> below.
+const year = new Date().getFullYear();
+---
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>มูแอนด์บุญ — เขย่าเซียมซี่ · แนะนำวัด · ทำบุญแทน ด้วย AI</title>
+  <meta name="description" content="เขย่าเซียมซี่ออนไลน์ ทำนายฝันเป็นเลข แนะนำวัดตามใจคุณ และบริการทำบุญแทนถึงวัด — เพื่อความสบายใจและกำลังใจ" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&family=Noto+Serif+Thai:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root { --gold:#c79a3a; --maroon:#7a1f2b; --ink:#1c1410; }
+    body { font-family:'Sarabun',system-ui,sans-serif; color:var(--ink); }
+    h1,h2,.serif { font-family:'Noto Serif Thai','Sarabun',serif; }
+    .bg-silk { background:
+      radial-gradient(1200px 500px at 50% -10%, #fff3d6 0%, transparent 60%),
+      linear-gradient(180deg,#fbf4e6 0%,#f3e7cf 100%); }
+    .shake { animation: shake .5s cubic-bezier(.36,.07,.19,.97) both; }
+    @keyframes shake {
+      10%,90%{transform:translate3d(-1px,0,0) rotate(-2deg)}
+      20%,80%{transform:translate3d(2px,0,0) rotate(3deg)}
+      30%,50%,70%{transform:translate3d(-4px,0,0) rotate(-5deg)}
+      40%,60%{transform:translate3d(4px,0,0) rotate(5deg)}
+    }
+    .chip[aria-pressed="true"]{ background:var(--maroon); color:#fff; border-color:var(--maroon); }
+  </style>
+</head>
+<body class="bg-silk min-h-screen">
+
+  <!-- HERO -->
+  <header class="max-w-3xl mx-auto px-5 pt-10 pb-4 text-center">
+    <p class="text-xs tracking-widest uppercase text-[var(--gold)] font-semibold">Grab for Merit · ขับเคลื่อนด้วย AI</p>
+    <h1 class="text-3xl sm:text-4xl font-bold mt-2 text-[var(--maroon)]">มูแอนด์บุญ</h1>
+    <p class="mt-2 text-stone-600">เขย่าเซียมซี่ · ทำนายฝันเป็นเลข · แนะนำวัด · และ <b>ทำบุญแทน</b>ถึงวัดให้คุณ</p>
+    <a href="/dream" class="inline-block mt-3 text-sm bg-white ring-1 ring-amber-300 text-[var(--maroon)] font-semibold px-4 py-2 rounded-full">🎤 เล่าฝันด้วยเสียง (ฟรี 3 ครั้ง)</a>
+  </header>
+
+  <!-- KAU CIM CARD -->
+  <main class="max-w-3xl mx-auto px-5">
+    <section class="bg-white/80 backdrop-blur rounded-3xl shadow-xl ring-1 ring-amber-200 p-6 sm:p-8">
+      <h2 class="text-xl font-bold text-center text-[var(--ink)]">🔮 เขย่าเซียมซี่</h2>
+      <p class="text-center text-sm text-stone-500 mt-1">เลือกเรื่องที่กังวล แล้วกดเขย่า</p>
+
+      <!-- intent chips -->
+      <div id="intents" class="flex flex-wrap justify-center gap-2 mt-4"></div>
+
+      <!-- optional birth date for personalization -->
+      <div class="mt-4 flex items-center justify-center gap-2 text-sm">
+        <label class="text-stone-500" for="birth">วันเกิด (ไม่บังคับ):</label>
+        <input id="birth" type="date" class="rounded-lg border border-stone-300 px-2 py-1" />
+      </div>
+
+      <!-- shake -->
+      <div class="text-center mt-6">
+        <button id="shakeBtn"
+          class="text-5xl select-none transition active:scale-95 disabled:opacity-40"
+          aria-label="เขย่าเซียมซี่">🥠</button>
+        <div class="mt-3">
+          <button id="shakeText"
+            class="bg-[var(--maroon)] text-white font-semibold px-8 py-3 rounded-full shadow hover:brightness-110">
+            เขย่า
+          </button>
+        </div>
+      </div>
+
+      <!-- RESULT -->
+      <div id="result" class="hidden mt-6 border-t border-amber-200 pt-6">
+        <div class="text-center">
+          <div class="text-sm text-stone-500">ใบเซียมซี่หมายเลข</div>
+          <div id="stickNo" class="text-6xl font-bold serif text-[var(--gold)]">–</div>
+        </div>
+        <p id="prediction" class="mt-3 text-center text-lg leading-relaxed"></p>
+
+        <div class="mt-4 flex justify-center gap-3" id="numbers"></div>
+
+        <!-- recommended temple -->
+        <div class="mt-6 bg-amber-50 rounded-2xl p-4 ring-1 ring-amber-200">
+          <div class="text-xs uppercase tracking-wide text-[var(--gold)] font-semibold">วัดที่แนะนำ</div>
+          <div id="templeName" class="text-lg font-bold text-[var(--maroon)]"></div>
+          <div id="templeCity" class="text-sm text-stone-500"></div>
+          <p id="templeReason" class="text-sm mt-1 text-stone-700"></p>
+          <div class="mt-2 flex items-center gap-2 text-xs">
+            <span id="confidence" class="inline-block bg-white px-2 py-0.5 rounded-full ring-1 ring-amber-300"></span>
+            <span class="text-stone-400">วิธี: สุ่ม + ประเพณี + ข้อมูลส่วนตัว</span>
+          </div>
+          <button id="readAloud"
+            class="mt-3 w-full bg-white ring-1 ring-amber-300 text-[var(--maroon)] font-semibold py-2.5 rounded-xl hover:bg-amber-50">
+            🎧 อ่านเซียมซี่ให้ฟัง
+          </button>
+          <button data-scroll="#merit"
+            class="mt-2 w-full bg-[var(--gold)] text-white font-semibold py-3 rounded-xl hover:brightness-105">
+            🙏 ทำบุญเสริมดวงที่วัดนี้ →
+          </button>
+        </div>
+
+        <!-- why this result -->
+        <details class="mt-4 text-sm text-stone-600">
+          <summary class="cursor-pointer font-semibold">ทำไมได้ผลนี้?</summary>
+          <p id="why" class="mt-2"></p>
+        </details>
+      </div>
+
+      <p class="mt-6 text-[11px] leading-relaxed text-stone-400 text-center">
+        ผลลัพธ์นี้สร้างจากความเชื่อ วัฒนธรรม และการประมวลผลของ AI เพื่อเป็น<b>แนวทางและกำลังใจ</b>เท่านั้น
+        ไม่ได้รับประกันผลลัพธ์ใด ๆ และไม่เกี่ยวข้องกับการพนัน
+      </p>
+    </section>
+
+    <!-- 4 HERO SERVICES -->
+    <section class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-6">
+      <div class="bg-white/80 rounded-2xl p-4 text-center ring-1 ring-amber-200">
+        <div class="text-3xl">🔮</div><div class="font-semibold mt-1 text-sm">เขย่าเซียมซี่</div>
+        <div class="text-[11px] text-stone-500">เล่นฟรี</div>
+      </div>
+      <div class="bg-white/80 rounded-2xl p-4 text-center ring-1 ring-amber-200">
+        <div class="text-3xl">😴</div><div class="font-semibold mt-1 text-sm">ทำนายฝัน→เลข</div>
+        <div class="text-[11px] text-stone-500">เล่นฟรี</div>
+      </div>
+      <div class="bg-white/80 rounded-2xl p-4 text-center ring-1 ring-amber-200">
+        <div class="text-3xl">🗺️</div><div class="font-semibold mt-1 text-sm">แนะนำวัด</div>
+        <div class="text-[11px] text-stone-500">เล่นฟรี</div>
+      </div>
+      <div class="bg-white/80 rounded-2xl p-4 text-center ring-1 ring-amber-200">
+        <div class="text-3xl">🙏</div><div class="font-semibold mt-1 text-sm">ทำบุญแทน</div>
+        <div class="text-[11px] text-[var(--maroon)] font-semibold">บริการหลัก</div>
+      </div>
+    </section>
+
+    <!-- MERIT / LEAD CAPTURE -->
+    <section id="merit" class="bg-white/90 rounded-3xl shadow-xl ring-1 ring-amber-200 p-6 sm:p-8 mt-6 scroll-mt-4">
+      <h2 class="text-xl font-bold text-[var(--maroon)]">🙏 อยากทำบุญแทน? ลงชื่อรับสิทธิ์ก่อนใคร</h2>
+      <p class="text-sm text-stone-600 mt-1">
+        เราจะไปซื้อของ (เน้น “ของที่พระฉันได้จริง” เช่น ข้าวซ้อมมือ น้ำเต้าหู้ ไม่มีกะทิ) นำไปถวายที่วัด
+        แล้วส่ง <b>รูป/วิดีโอ + ใบเสร็จ</b> กลับให้คุณ
+      </p>
+      <form id="leadForm" class="mt-4 grid gap-3">
+        <input name="name"  placeholder="ชื่อของคุณ" class="rounded-xl border border-stone-300 px-4 py-3" required />
+        <input name="contact" placeholder="LINE ID หรือ เบอร์โทร" class="rounded-xl border border-stone-300 px-4 py-3" required />
+        <select name="ritual" class="rounded-xl border border-stone-300 px-4 py-3">
+          <option value="sangha_dana">ถวายสังฆทาน</option>
+          <option value="alms">ตักบาตร</option>
+          <option value="release_fish">ปล่อยปลา</option>
+          <option value="custom">อื่น ๆ / ปรึกษาก่อน</option>
+        </select>
+        <label class="flex items-start gap-2 text-xs text-stone-500">
+          <input type="checkbox" required class="mt-1" />
+          <span>ยินยอมให้เก็บข้อมูลติดต่อเพื่อให้บริการ ตาม PDPA (ลบได้ทุกเมื่อ)</span>
+        </label>
+        <button class="bg-[var(--maroon)] text-white font-semibold py-3 rounded-xl hover:brightness-110">
+          ลงชื่อรับสิทธิ์
+        </button>
+      </form>
+      <p id="leadThanks" class="hidden mt-3 text-green-700 font-semibold text-center">
+        🙏 ขอบคุณค่ะ ทีมงานจะติดต่อกลับทาง LINE/โทรศัพท์เร็ว ๆ นี้
+      </p>
+      <p class="mt-3 text-[11px] text-stone-400">
+        * บริการนี้คือ “บริการรับจ้างจัดซื้อและจัดส่งเครื่องสังฆทาน/ภัตตาหารตามคำสั่งลูกค้า”
+        ค่าใช้จ่ายแยกเป็น ค่าของ + ค่าจัดส่ง + ค่าบริการ — ไม่ใช่การรับบริจาคหรือเรี่ยไร
+      </p>
+    </section>
+
+    <footer class="text-center text-xs text-stone-400 py-8">
+      © {year} มูแอนด์บุญ · เพื่อความสบายใจและกำลังใจ ไม่รับประกันโชคลาภ ·
+      <span class="text-stone-400">ต้นแบบสำหรับทดสอบตลาด (MVP)</span>
+    </footer>
+  </main>
+
+  <!-- bundled, type=module: Astro/Vite processes the imports below -->
+  <script>
+    import temples from '../data/temples.json';
+    import { INTENTS, recommendTemple, generateKauCim, luckyNumbers } from '../lib/recommend.js';
+    import { speak } from '../lib/voice.js';
+
+    // Thai fortune-verse pool by intent (symbolic; for reflection only)
+    const VERSES = {
+      career:   ["ดั่งต้นไม้หยั่งราก ความเพียรวันนี้จะออกผลในวันข้างหน้า ค่อย ๆ ไป อย่ารีบร้อน",
+                 "โอกาสกำลังเดินมาทางคุณ ผู้ใหญ่จะยื่นมือช่วย เปิดใจรับสิ่งใหม่"],
+      travel:   ["เส้นทางไกลเปิดกว้าง การเดินทางครั้งนี้นำพาสิ่งดี เตรียมตัวให้พร้อมแล้วออกเดิน",
+                 "ลมเปลี่ยนทิศเป็นใจ ก้าวข้ามเขตเดิมแล้วจะพบมุมมองใหม่"],
+      money:    ["น้ำหลากย่อมมีขึ้นมีลง บริหารด้วยสติ แล้วความมั่นคงจะตามมา",
+                 "ลาภเล็กก่อนลาภใหญ่ เก็บออมในวันนี้คือบุญในวันหน้า"],
+      love:     ["ใจที่จริงใจย่อมพบใจที่ตรงกัน อดทนอีกนิด ความอบอุ่นกำลังใกล้เข้ามา",
+                 "อย่ารีบตัดสิน ให้เวลาเป็นเครื่องพิสูจน์ความสัมพันธ์"],
+      decision: ["สองทางล้วนมีแสง เลือกทางที่ใจสงบที่สุดเมื่อหลับตา แล้วเดินอย่างมั่นใจ",
+                 "หยุดสักครู่ ฟังเสียงภายใน คำตอบมักอยู่ในความเงียบ"],
+      luck:     ["โชคเป็นของผู้เตรียมพร้อม ทำดีวันนี้เพื่อเปิดทางวันหน้า",
+                 "สิ่งศักดิ์สิทธิ์เห็นความตั้งใจ ทำบุญเสริมแล้วใจจะเบาสบาย"],
+    };
+
+    // render intent chips
+    let intent = 'career';
+    const intentsEl = document.getElementById('intents');
+    INTENTS.forEach((it, i) => {
+      const b = document.createElement('button');
+      b.className = 'chip text-sm border border-stone-300 rounded-full px-3 py-1 bg-white';
+      b.textContent = it.label;
+      b.setAttribute('aria-pressed', i === 0 ? 'true' : 'false');
+      b.onclick = () => {
+        intent = it.id;
+        [...intentsEl.children].forEach(c => c.setAttribute('aria-pressed', 'false'));
+        b.setAttribute('aria-pressed', 'true');
+      };
+      intentsEl.appendChild(b);
+    });
+
+    function shake() {
+      const birth = document.getElementById('birth').value || null;
+      const stick = generateKauCim(birth, intent);
+      const nums  = luckyNumbers(stick);
+      const rec   = recommendTemple(temples, intent, 'TH');
+      const t     = rec.temple;
+      const pool  = VERSES[intent] || VERSES.career;
+      const verse = pool[Math.floor(Math.random() * pool.length)];
+
+      document.getElementById('stickNo').textContent = stick;
+      document.getElementById('prediction').textContent = verse;
+      const ne = document.getElementById('numbers');
+      ne.innerHTML = '';
+      nums.forEach(n => {
+        const d = document.createElement('div');
+        d.className = 'w-12 h-12 rounded-full bg-[var(--maroon)] text-white grid place-items-center text-xl font-bold serif';
+        d.textContent = n;
+        ne.appendChild(d);
+      });
+      document.getElementById('templeName').textContent = t.name;
+      document.getElementById('templeCity').textContent = (t.name_en || '') + ' · ' + t.city + ' ⭐ ' + t.rating;
+      document.getElementById('templeReason').textContent = t.reason_th;
+      document.getElementById('confidence').textContent = rec.confidence;
+      const label = (INTENTS.find(x => x.id === intent) || {}).label || intent;
+      document.getElementById('why').textContent =
+        'คุณเลือกเรื่อง “' + label + '” · วัดนี้เด่นด้านนี้และอยู่ในกลุ่มความเชื่อที่ตรงกับสิ่งที่คุณถาม · ' +
+        'หมายเลขเซียมซี่มาจากการสุ่ม 70% ผสมข้อมูลส่วนตัว 30%';
+      lastSpeak = buildSpeech(stick, verse, t, label);
+
+      const r = document.getElementById('result');
+      r.classList.remove('hidden');
+      const emoji = document.getElementById('shakeBtn');
+      emoji.classList.remove('shake'); void emoji.offsetWidth; emoji.classList.add('shake');
+    }
+
+    let lastSpeak = '';
+    const origGetVerse = null;
+    function buildSpeech(stick, verse, t, label) {
+      return 'ใบเซียมซี่หมายเลข ' + stick + '. ' + verse + '. วัดที่แนะนำสำหรับเรื่อง ' + label + ' คือ ' + t.name + '. ' + t.reason_th + '.';
+    }
+
+    document.getElementById('readAloud') &&
+      document.getElementById('readAloud').addEventListener('click', () => { if (lastSpeak) speak(lastSpeak, 'th-TH'); });
+
+    document.getElementById('shakeBtn').addEventListener('click', shake);
+    document.getElementById('shakeText').addEventListener('click', shake);
+
+    // smooth-scroll to merit
+    document.querySelectorAll('[data-scroll]').forEach(b => {
+      b.addEventListener('click', () => {
+        document.querySelector(b.getAttribute('data-scroll'))
+          .scrollIntoView({ behavior: 'smooth' });
+      });
+    });
+
+    // lead capture — MVP: log + thank you.
+    // TODO(wire backend): POST to /api/lead, a Google Form, or LINE Notify here.
+    const leads = [];
+    document.getElementById('leadForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const lead = Object.fromEntries(fd.entries());
+      lead.ts = new Date().toISOString();
+      leads.push(lead);
+      console.log('LEAD CAPTURED →', lead, '(wire this to your backend / Google Form / LINE)');
+      e.target.reset();
+      document.getElementById('leadThanks').classList.remove('hidden');
+    });
+  </script>
+</body>
+</html>
