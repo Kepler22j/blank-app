@@ -1,5 +1,5 @@
-# MASTER PROMPT — สร้างแพลตฟอร์ม "มูแอนด์บุญ" ด้วย Claude Code
-> วิธีใช้: เปิด Claude Code ในโฟลเดอร์ `muandboon-platform/` แล้ววางข้อความใน "กล่อง PROMPT" ด้านล่างทั้งบล็อก
+# MASTER PROMPT — สร้างแพลตฟอร์ม "งานบุญ" ด้วย Claude Code
+> วิธีใช้: เปิด Claude Code ในโฟลเดอร์ `nganboon-platform/` แล้ววางข้อความใน "กล่อง PROMPT" ด้านล่างทั้งบล็อก
 > (จะบันทึกเป็นไฟล์ `CLAUDE.md` ไว้ใน repo ก็ได้ Claude Code จะอ่านอัตโนมัติ)
 
 ---
@@ -7,7 +7,7 @@
 ## กล่อง PROMPT (คัดลอกทั้งหมดนี้)
 
 ```
-You are the lead full-stack engineer for "MuAndBoon" (มูแอนด์บุญ), a Thai
+You are the lead full-stack engineer for "Ngan Boon" (งานบุญ), a Thai
 Spiritual-as-a-Service platform: fortune/Kau Cim/temple guidance that funnels
 users into a paid "merit-making on your behalf" logistics service, plus a small
 branded product shop. Positioning: "Grab for Merit & Spiritual Services".

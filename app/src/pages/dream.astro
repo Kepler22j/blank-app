@@ -6,7 +6,7 @@ const year = new Date().getFullYear();
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>เล่าฝันด้วยเสียง — มูแอนด์บุญ</title>
+  <title>เล่าฝันด้วยเสียง — งานบุญ</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&family=Noto+Serif+Thai:wght@600;700&display=swap" rel="stylesheet" />
   <style>
@@ -21,7 +21,7 @@ const year = new Date().getFullYear();
   <main class="max-w-md mx-auto px-5 py-10">
     <a href="/" class="text-sm text-stone-500">← กลับหน้าแรก</a>
     <h1 class="text-2xl font-bold serif text-[#7a1f2b] mt-3 text-center">😴 เล่าฝันด้วยเสียง</h1>
-    <p class="text-center text-stone-600 text-sm mt-1">กดไมค์แล้วเล่าว่าเมื่อคืนฝันเห็นอะไร เราจะแปลงเป็นเลข</p>
+    <p class="text-center text-stone-600 text-sm mt-1">กดไมค์แล้วเล่าว่าเมื่อคืนฝันเห็นอะไร เราจะแปลงเป็น<b>คำทำนาย + เลข</b> แล้วอ่านให้ฟัง</p>
 
     <!-- quota badge -->
     <div class="text-center mt-3">
@@ -49,7 +49,7 @@ const year = new Date().getFullYear();
 
     <!-- result -->
     <div id="result" class="hidden mt-6 bg-amber-50 rounded-2xl ring-1 ring-amber-200 p-5">
-      <div class="text-xs uppercase tracking-wide text-[#b9892f] font-semibold">เลขจากความฝัน</div>
+      <div class="text-xs uppercase tracking-wide text-[#b9892f] font-semibold">คำทำนายจากความฝัน</div>
       <div id="dreamNums" class="mt-2 space-y-1 text-sm"></div>
       <button id="readAloud" class="mt-4 w-full bg-[#c79a3a] text-white font-semibold py-2.5 rounded-xl">🎧 อ่านผลให้ฟัง</button>
       <p class="mt-3 text-[11px] text-stone-400">เพื่อความเพลิดเพลินและกำลังใจ ไม่รับประกันการถูกรางวัล และไม่เกี่ยวข้องกับการพนัน</p>
@@ -64,11 +64,11 @@ const year = new Date().getFullYear();
       <button id="pretendSub" class="mt-2 text-xs text-stone-400 underline">(เดโม: ปลดล็อกชั่วคราว)</button>
     </div>
 
-    <footer class="text-center text-xs text-stone-400 py-8">© {year} มูแอนด์บุญ · ต้นแบบ MVP</footer>
+    <footer class="text-center text-xs text-stone-400 py-8">© {year} งานบุญ · ต้นแบบ MVP</footer>
   </main>
 
   <script>
-    import { listen, speak, sttSupported, canUseVoice, recordVoiceUse, voiceUsesLeft, dreamToNumbers, FREE_VOICE_USES } from '../lib/voice.js';
+    import { listen, speak, sttSupported, canUseVoice, recordVoiceUse, voiceUsesLeft, interpretDream, FREE_VOICE_USES } from '../lib/voice.js';
 
     const $ = (id) => document.getElementById(id);
     let heardText = '';
@@ -112,19 +112,23 @@ const year = new Date().getFullYear();
     });
 
     $('yes').addEventListener('click', () => {
-      const hits = dreamToNumbers(heardText);
+      const hits = interpretDream(heardText);
       $('dreamNums').innerHTML = hits.map(h =>
-        '<div>• <b>' + h.keyword + '</b> → ' +
-        h.numbers.map(n => '<span class="inline-block bg-[#7a1f2b] text-white rounded px-2 py-0.5 mx-0.5">' + n + '</span>').join('') +
+        '<div class="mb-3">' +
+          '<div>• <b>' + h.keyword + '</b> → ' +
+          h.numbers.map(n => '<span class="inline-block bg-[#7a1f2b] text-white rounded px-2 py-0.5 mx-0.5">' + n + '</span>').join('') +
+          '</div>' +
+          (h.meaning ? '<div class="text-[13px] text-stone-600 mt-1">' + h.meaning + '</div>' : '') +
         '</div>').join('');
       $('result').classList.remove('hidden');
       $('confirm').classList.add('hidden');
     });
 
     $('readAloud').addEventListener('click', () => {
-      const hits = dreamToNumbers(heardText);
-      const txt = 'จากความฝันของคุณเรื่อง ' + heardText + ' เลขแนะนำคือ ' +
-        hits.map(h => h.numbers.join(' ')).join(' และ ') + ' ขอให้เป็นกำลังใจนะคะ';
+      const hits = interpretDream(heardText);
+      const txt = 'จากความฝันของคุณเรื่อง ' + heardText + '. ' +
+        hits.map(h => h.keyword + ' ' + (h.meaning || '') + ' เลขแนะนำคือ ' + h.numbers.join(' ')).join('. ') +
+        '. ขอให้เป็นกำลังใจนะคะ';
       speak(txt, 'th-TH');
     });
 

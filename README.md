@@ -1,4 +1,4 @@
-# มูแอนด์บุญ (MuAndBoon) — Spiritual-as-a-Service Platform
+# งานบุญ (Ngan Boon) — Spiritual-as-a-Service Platform
 **"Grab for Merit & Spiritual Services"** · ขับเคลื่อนด้วย AI · วัฒนธรรมไทย
 
 ดูดวง–เซียมซี่–แนะนำวัด เพื่อดึงคน → **ทำบุญแทน + proof จริง** เป็นรายได้หลัก → ต่อยอดสินค้า/subscription
@@ -7,7 +7,7 @@
 
 ## โครงสร้างโปรเจกต์
 ```
-muandboon-platform/
+nganboon-platform/
 ├── docs/                         เอกสารธุรกิจ + สเปก (ไทย/อังกฤษ/จีน)
 │   ├── 01-Master-Blueprint.md    วิสัยทัศน์ · pro/con · tiers · architecture · master prompt · compliance
 │   ├── 02-Voice-Feature.md       พูด→ข้อความ · ทวนยืนยัน · 3 ฟรี→สมัคร · อ่านให้ฟัง · โหมดนิทาน

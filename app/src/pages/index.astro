@@ -8,7 +8,7 @@ const year = new Date().getFullYear();
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>มูแอนด์บุญ — เขย่าเซียมซี่ · แนะนำวัด · ทำบุญแทน ด้วย AI</title>
+  <title>งานบุญ — เขย่าเซียมซี่ · แนะนำวัด · ทำบุญแทน ด้วย AI</title>
   <meta name="description" content="เขย่าเซียมซี่ออนไลน์ ทำนายฝันเป็นเลข แนะนำวัดตามใจคุณ และบริการทำบุญแทนถึงวัด — เพื่อความสบายใจและกำลังใจ" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -35,7 +35,7 @@ const year = new Date().getFullYear();
   <!-- HERO -->
   <header class="max-w-3xl mx-auto px-5 pt-10 pb-4 text-center">
     <p class="text-xs tracking-widest uppercase text-[var(--gold)] font-semibold">Grab for Merit · ขับเคลื่อนด้วย AI</p>
-    <h1 class="text-3xl sm:text-4xl font-bold mt-2 text-[var(--maroon)]">มูแอนด์บุญ</h1>
+    <h1 class="text-3xl sm:text-4xl font-bold mt-2 text-[var(--maroon)]">งานบุญ</h1>
     <p class="mt-2 text-stone-600">เขย่าเซียมซี่ · ทำนายฝันเป็นเลข · แนะนำวัด · และ <b>ทำบุญแทน</b>ถึงวัดให้คุณ</p>
     <a href="/dream" class="inline-block mt-3 text-sm bg-white ring-1 ring-amber-300 text-[var(--maroon)] font-semibold px-4 py-2 rounded-full">🎤 เล่าฝันด้วยเสียง (ฟรี 3 ครั้ง)</a>
   </header>
@@ -66,6 +66,7 @@ const year = new Date().getFullYear();
             เขย่า
           </button>
         </div>
+        <button id="exampleSlip" class="mt-3 text-xs text-stone-500 underline">🔖 ดูตัวอย่างใบเซียมซี่จริง (ใบ ๑๕)</button>
       </div>
 
       <!-- RESULT -->
@@ -75,6 +76,7 @@ const year = new Date().getFullYear();
           <div id="stickNo" class="text-6xl font-bold serif text-[var(--gold)]">–</div>
         </div>
         <p id="prediction" class="mt-3 text-center text-lg leading-relaxed"></p>
+        <div id="slipTopics" class="hidden mt-3 grid gap-1 text-sm bg-amber-50/60 rounded-xl p-3 ring-1 ring-amber-200"></div>
 
         <div class="mt-4 flex justify-center gap-3" id="numbers"></div>
 
@@ -165,7 +167,7 @@ const year = new Date().getFullYear();
     </section>
 
     <footer class="text-center text-xs text-stone-400 py-8">
-      © {year} มูแอนด์บุญ · เพื่อความสบายใจและกำลังใจ ไม่รับประกันโชคลาภ ·
+      © {year} งานบุญ · เพื่อความสบายใจและกำลังใจ ไม่รับประกันโชคลาภ ·
       <span class="text-stone-400">ต้นแบบสำหรับทดสอบตลาด (MVP)</span>
     </footer>
   </main>
@@ -173,6 +175,7 @@ const year = new Date().getFullYear();
   <!-- bundled, type=module: Astro/Vite processes the imports below -->
   <script>
     import temples from '../data/temples.json';
+    import kauchim from '../data/kauchim.json';
     import { INTENTS, recommendTemple, generateKauCim, luckyNumbers } from '../lib/recommend.js';
     import { speak } from '../lib/voice.js';
 
@@ -236,6 +239,7 @@ const year = new Date().getFullYear();
         'คุณเลือกเรื่อง “' + label + '” · วัดนี้เด่นด้านนี้และอยู่ในกลุ่มความเชื่อที่ตรงกับสิ่งที่คุณถาม · ' +
         'หมายเลขเซียมซี่มาจากการสุ่ม 70% ผสมข้อมูลส่วนตัว 30%';
       lastSpeak = buildSpeech(stick, verse, t, label);
+      applySlip(stick);
 
       const r = document.getElementById('result');
       r.classList.remove('hidden');
@@ -249,11 +253,48 @@ const year = new Date().getFullYear();
       return 'ใบเซียมซี่หมายเลข ' + stick + '. ' + verse + '. วัดที่แนะนำสำหรับเรื่อง ' + label + ' คือ ' + t.name + '. ' + t.reason_th + '.';
     }
 
+    // If the drawn stick has a real เซียมซี่ slip on file, show + speak it.
+    function applySlip(stick) {
+      const slip = kauchim.slips[String(stick)];
+      const topicsEl = document.getElementById('slipTopics');
+      if (!slip) { topicsEl.classList.add('hidden'); topicsEl.innerHTML = ''; return; }
+      document.getElementById('prediction').textContent = slip.poem_th;
+      topicsEl.innerHTML =
+        '<div class="font-semibold text-[var(--maroon)]">คำทำนายใบ ' + stick + (slip.level ? ' · ' + slip.level : '') + '</div>' +
+        Object.entries(slip.by_topic || {}).map(([k, v]) => '<div>• <b>' + k + ':</b> ' + v + '</div>').join('');
+      topicsEl.classList.remove('hidden');
+      lastSpeak = 'ใบเซียมซี่หมายเลข ' + stick + '. ' + slip.poem_th;
+    }
+
     document.getElementById('readAloud') &&
       document.getElementById('readAloud').addEventListener('click', () => { if (lastSpeak) speak(lastSpeak, 'th-TH'); });
 
     document.getElementById('shakeBtn').addEventListener('click', shake);
     document.getElementById('shakeText').addEventListener('click', shake);
+
+    // Example: show a real slip (ใบ 15) regardless of randomness, to demo reading + read-aloud.
+    document.getElementById('exampleSlip') &&
+      document.getElementById('exampleSlip').addEventListener('click', () => {
+        const stick = 15;
+        const nums = luckyNumbers(stick);
+        const rec = recommendTemple(temples, intent, 'TH');
+        const t = rec.temple;
+        document.getElementById('stickNo').textContent = stick;
+        const ne = document.getElementById('numbers'); ne.innerHTML = '';
+        nums.forEach(n => {
+          const d = document.createElement('div');
+          d.className = 'w-12 h-12 rounded-full bg-[var(--maroon)] text-white grid place-items-center text-xl font-bold serif';
+          d.textContent = n; ne.appendChild(d);
+        });
+        document.getElementById('templeName').textContent = t.name;
+        document.getElementById('templeCity').textContent = (t.name_en || '') + ' · ' + t.city + ' ⭐ ' + t.rating;
+        document.getElementById('templeReason').textContent = t.reason_th;
+        document.getElementById('confidence').textContent = rec.confidence;
+        document.getElementById('why').textContent = 'นี่คือตัวอย่างเนื้อหาใบเซียมซี่จริง (ใบ ๑๕) เพื่อสาธิตการอ่านและอ่านออกเสียง';
+        applySlip(stick);
+        document.getElementById('result').classList.remove('hidden');
+        document.getElementById('result').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      });
 
     // smooth-scroll to merit
     document.querySelectorAll('[data-scroll]').forEach(b => {
