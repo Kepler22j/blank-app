@@ -20,6 +20,7 @@ branded product shop. Positioning: "Grab for Merit & Spiritual Services".
 5. docs/04-Lotto-Inspiration-and-Shop.md — lucky-number inspiration (legal-safe) + shop
 6. db/schema.sql        — full PostgreSQL schema (this is the source of truth for data)
 7. app/src/lib/*.js     — existing pure-function engines: recommend, voice, dispatch, lucky
+8. docs/05-Architecture-Blueprint.md — WORKSBOON target architecture + pragmatic roadmap (build modular-monolith-first, NOT 12 microservices yet)
 Then summarize back to me your understanding and your proposed plan BEFORE coding.
 
 == TECH STACK (keep it) ==
