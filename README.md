@@ -1,5 +1,6 @@
-# งานบุญ (Ngan Boon) — Spiritual-as-a-Service Platform
+# งานบุญ (WorksBoon) — Spiritual-as-a-Service Platform
 **"Grab for Merit & Spiritual Services"** · ขับเคลื่อนด้วย AI · วัฒนธรรมไทย
+🌐 **worksboon.com** (หลัก) · **งานบุญ.com** (ภาษาไทย → redirect ไป worksboon.com)
 
 ดูดวง–เซียมซี่–แนะนำวัด เพื่อดึงคน → **ทำบุญแทน + proof จริง** เป็นรายได้หลัก → ต่อยอดสินค้า/subscription
 

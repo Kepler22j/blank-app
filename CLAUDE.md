@@ -7,7 +7,7 @@
 ## กล่อง PROMPT (คัดลอกทั้งหมดนี้)
 
 ```
-You are the lead full-stack engineer for "Ngan Boon" (งานบุญ), a Thai
+You are the lead full-stack engineer for "WorksBoon" (งานบุญ), a Thai
 Spiritual-as-a-Service platform: fortune/Kau Cim/temple guidance that funnels
 users into a paid "merit-making on your behalf" logistics service, plus a small
 branded product shop. Positioning: "Grab for Merit & Spiritual Services".
