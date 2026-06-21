@@ -304,18 +304,33 @@ const year = new Date().getFullYear();
       });
     });
 
-    // lead capture — MVP: log + thank you.
-    // TODO(wire backend): POST to /api/lead, a Google Form, or LINE Notify here.
-    const leads = [];
-    document.getElementById('leadForm').addEventListener('submit', (e) => {
+    // lead capture — POST to the SSR API (/api/leads -> Postgres).
+    document.getElementById('leadForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       const fd = new FormData(e.target);
-      const lead = Object.fromEntries(fd.entries());
-      lead.ts = new Date().toISOString();
-      leads.push(lead);
-      console.log('LEAD CAPTURED →', lead, '(wire this to your backend / Google Form / LINE)');
-      e.target.reset();
-      document.getElementById('leadThanks').classList.remove('hidden');
+      const payload = {
+        name: fd.get('name'),
+        contact: fd.get('contact'),
+        ritual: fd.get('ritual'),
+        consent: true, // the consent checkbox is `required`, so a submit implies consent
+        source: 'landing',
+      };
+      const btn = e.target.querySelector('button');
+      if (btn) btn.disabled = true;
+      try {
+        const res = await fetch('/api/leads', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        if (!res.ok) throw new Error('request failed');
+        e.target.reset();
+        document.getElementById('leadThanks').classList.remove('hidden');
+      } catch (err) {
+        alert('ส่งไม่สำเร็จ ลองอีกครั้งนะคะ 🙏');
+      } finally {
+        if (btn) btn.disabled = false;
+      }
     });
   </script>
 </body>

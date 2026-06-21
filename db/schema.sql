@@ -411,6 +411,23 @@ CREATE TABLE IF NOT EXISTS product_order_items (
 );
 CREATE INDEX IF NOT EXISTS idx_product_order_items_order ON product_order_items(product_order_id);
 
+-- =====================================================================
+-- leads — pre-signup interest captured by the landing lead form (Phase 2)
+-- =====================================================================
+CREATE TABLE IF NOT EXISTS leads (
+    id          UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    name        TEXT NOT NULL,
+    contact     TEXT NOT NULL,                  -- LINE id or phone
+    ritual      ritual_type,                    -- reuse existing enum
+    note        TEXT,
+    source      TEXT NOT NULL DEFAULT 'web',
+    consent     BOOLEAN NOT NULL DEFAULT false, -- PDPA consent captured at submit
+    status      TEXT NOT NULL DEFAULT 'new',     -- new | contacted | converted | closed
+    created_at  TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS idx_leads_created ON leads(created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_leads_status  ON leads(status);
+
 
 COMMIT;
 
