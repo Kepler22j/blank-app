@@ -1,7 +1,10 @@
 import { defineConfig } from 'astro/config';
+import node from '@astrojs/node';
 
-// Lean config — no extra integrations needed for the validation landing.
-// Styling uses the Tailwind Play CDN (see index.astro) so npm install stays tiny.
+// Hybrid: pages stay static (fast); API routes opt into SSR with `export const prerender = false`.
+// Adapter = @astrojs/node for local/VPS. Swap for @astrojs/vercel|netlify|cloudflare at deploy time.
 export default defineConfig({
-  site: 'https://example.com',
+  site: 'https://worksboon.com',
+  output: 'hybrid',
+  adapter: node({ mode: 'standalone' }),
 });
