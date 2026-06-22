@@ -1,0 +1,103 @@
+---
+const year = new Date().getFullYear();
+---
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <title>WorksBoon · Admin</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root{--gold:#c79a3a;--maroon:#7a1f2b;--ink:#1c1410;}
+    body{font-family:system-ui,'Segoe UI',sans-serif;color:var(--ink);background:#faf7f0;}
+  </style>
+</head>
+<body class="min-h-screen">
+  <main class="max-w-3xl mx-auto px-4 py-6">
+    <h1 class="text-xl font-bold text-[var(--maroon)]">WorksBoon · Admin</h1>
+    <p class="text-xs text-stone-500">leads · orders · revenue · status</p>
+
+    <div id="gate" class="mt-4 flex gap-2">
+      <input id="token" type="password" placeholder="admin token" class="flex-1 rounded-lg border border-stone-300 px-3 py-2 text-sm" />
+      <button id="load" class="bg-[var(--maroon)] text-white px-4 py-2 rounded-lg text-sm font-semibold">โหลด</button>
+    </div>
+    <div id="msg" class="mt-2 text-sm text-stone-500"></div>
+
+    <div id="metrics" class="hidden mt-4 grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+    <div id="statusRow" class="hidden mt-4"></div>
+
+    <h2 id="hLeads" class="hidden mt-6 font-semibold text-sm text-stone-600">ลีดล่าสุด</h2>
+    <div id="leads" class="mt-2 overflow-x-auto"></div>
+    <h2 id="hOrders" class="hidden mt-6 font-semibold text-sm text-stone-600">ออเดอร์ล่าสุด</h2>
+    <div id="orders" class="mt-2 overflow-x-auto"></div>
+
+    <footer class="text-center text-xs text-stone-400 py-8">© {year} WorksBoon · admin</footer>
+  </main>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const baht = (satang) => (Number(satang || 0) / 100).toLocaleString('th-TH', { style: 'currency', currency: 'THB' });
+    const dt = (s) => { try { return new Date(s).toLocaleString('th-TH'); } catch { return s; } };
+    $('token').value = localStorage.getItem('wb_admin_token') || '';
+
+    async function load() {
+      const token = $('token').value.trim();
+      if (!token) { $('msg').textContent = 'ใส่ admin token ก่อน'; return; }
+      localStorage.setItem('wb_admin_token', token);
+      $('msg').textContent = 'กำลังโหลด...';
+      let res;
+      try { res = await fetch('/api/admin/summary', { headers: { 'x-admin-token': token } }); }
+      catch { $('msg').textContent = 'เชื่อมต่อไม่ได้'; return; }
+      if (res.status === 401) { $('msg').textContent = 'token ไม่ถูกต้อง'; return; }
+      if (!res.ok) { $('msg').textContent = 'เซิร์ฟเวอร์ผิดพลาด (DB อาจยังไม่พร้อม)'; return; }
+      $('msg').textContent = '';
+      render(await res.json());
+    }
+
+    const card = (label, val) =>
+      '<div class="bg-white rounded-xl ring-1 ring-amber-200 p-3"><div class="text-xs text-stone-500">' + label +
+      '</div><div class="text-lg font-bold text-[var(--maroon)]">' + val + '</div></div>';
+
+    function table(head, rows) {
+      return '<table class="w-full text-xs"><thead><tr class="text-left text-stone-500">' +
+        head.map((h) => '<th class="py-1 pr-3 font-medium">' + h + '</th>').join('') +
+        '</tr></thead><tbody>' +
+        rows.map((r) => '<tr class="border-t border-stone-200">' +
+          r.map((c) => '<td class="py-1 pr-3">' + (c == null ? '' : String(c)) + '</td>').join('') + '</tr>').join('') +
+        '</tbody></table>';
+    }
+
+    function render(d) {
+      const m = d.metrics || {};
+      $('metrics').innerHTML =
+        card('ลีด', m.leads ?? 0) + card('ออเดอร์', m.orders ?? 0) +
+        card('รายได้', baht(m.revenueSatang)) + card('สถานะ', (m.ordersByStatus || []).length + ' แบบ');
+      $('metrics').classList.remove('hidden');
+
+      if ((m.ordersByStatus || []).length) {
+        $('statusRow').innerHTML = '<div class="text-xs text-stone-500">ออเดอร์ตามสถานะ:</div><div class="flex flex-wrap gap-2 mt-1">' +
+          m.ordersByStatus.map((s) => '<span class="text-xs bg-white ring-1 ring-amber-200 rounded-full px-2 py-0.5">' + s.status + ': ' + s.n + '</span>').join('') + '</div>';
+        $('statusRow').classList.remove('hidden');
+      }
+
+      const lt = d.recentLeads || [];
+      $('hLeads').classList.remove('hidden');
+      $('leads').innerHTML = lt.length
+        ? table(['ชื่อ', 'ติดต่อ', 'พิธี', 'ที่มา', 'สถานะ', 'เวลา'], lt.map((r) => [r.name, r.contact, r.ritual || '-', r.source, r.status, dt(r.created_at)]))
+        : '<div class="text-sm text-stone-400">ยังไม่มีลีด</div>';
+
+      const ot = d.recentOrders || [];
+      $('hOrders').classList.remove('hidden');
+      $('orders').innerHTML = ot.length
+        ? table(['#', 'พิธี', 'ยอด', 'สถานะ', 'เวลา'], ot.map((r) => [String(r.id).slice(0, 8), r.ritual || '-', baht(r.total_amount), r.status, dt(r.created_at)]))
+        : '<div class="text-sm text-stone-400">ยังไม่มีออเดอร์</div>';
+    }
+
+    $('load').addEventListener('click', load);
+    $('token').addEventListener('keydown', (e) => { if (e.key === 'Enter') load(); });
+    if ($('token').value) load();
+  </script>
+</body>
+</html>
