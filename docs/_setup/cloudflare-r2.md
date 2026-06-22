@@ -26,7 +26,7 @@ R2 → bucket → **Settings → CORS Policy** → add (edit origins for your re
 [
   {
     "AllowedOrigins": ["http://localhost:4321", "https://worksboon.com"],
-    "AllowedMethods": ["PUT", "GET"],
+    "AllowedMethods": ["PUT", "GET", "HEAD"],
     "AllowedHeaders": ["content-type"],
     "ExposeHeaders": ["ETag"],
     "MaxAgeSeconds": 3600
@@ -37,6 +37,70 @@ R2 → bucket → **Settings → CORS Policy** → add (edit origins for your re
 
 ## 5. Public delivery (later)
 To serve proof to customers, attach a public domain / Cloudflare CDN to the bucket and set `R2_PUBLIC_BASE`.
+
+## 6. Upload flow
+```mermaid
+sequenceDiagram
+  participant C as Client (browser/worker)
+  participant API as WorksBoon API
+  participant R2 as Cloudflare R2
+  participant DB as Postgres
+  C->>API: POST /api/proof/presign {contentType, kind, orderId}
+  API->>API: Zod validate (MIME allowlist) + generate key proof/{orderId}/{uuid}.ext
+  API-->>C: { uploadUrl (15-min), key, maxBytes }
+  C->>R2: PUT uploadUrl (file bytes, matching Content-Type)
+  R2-->>C: 200 OK (ETag)
+  C->>API: POST /api/proof/confirm {orderId, key}  (Phase 2/3)
+  API->>DB: store key on order + validateProof()
+  API-->>C: { ok, status }
+```
+
+## 7. Minimal client upload example
+```js
+// 1) ask our API for a signed URL
+const presign = await fetch('/api/proof/presign', {
+  method: 'POST',
+  headers: { 'content-type': 'application/json' },
+  body: JSON.stringify({ contentType: file.type, kind: 'photo', orderId }),
+}).then((r) => r.json());
+if (!presign.ok) throw new Error('presign failed');
+
+// 2) client-side size guard (hard cap is enforced later via POST policy)
+if (file.size > presign.maxBytes) throw new Error('file too large');
+
+// 3) upload bytes STRAIGHT to R2 (not through our server)
+const put = await fetch(presign.uploadUrl, {
+  method: 'PUT',
+  headers: { 'content-type': file.type }, // must match the signed contentType
+  body: file,
+});
+if (!put.ok) throw new Error('upload failed');
+
+// 4) tell our API it's done (Phase 2/3 — stores key + validates)
+await fetch('/api/proof/confirm', {
+  method: 'POST',
+  headers: { 'content-type': 'application/json' },
+  body: JSON.stringify({ orderId, key: presign.key }),
+});
+```
+
+## 8. Validation checklist
+- [ ] CORS policy applied (origins = your app domains only)
+- [x] MIME allowlist enforced server-side (jpeg/png/mp4) — `proof.ts`
+- [x] Object key generated server-side; client cannot choose the path
+- [x] Short TTL on the presigned URL (15 min)
+- [ ] Client sends `Content-Type` on PUT matching the signed `contentType`
+- [ ] Client-side size guard using `maxBytes`
+- [x] Store only the R2 **key** in Postgres (never the file)
+- [ ] (Phase 3) `/api/proof/confirm` + `validateProof` before marking an order proven
+- [ ] (later) hard server-side size cap via presigned POST policy
+- [ ] (later) optional virus scan for large/video files
+
+## 9. Common failure cases
+- **CORS error in browser console** → policy missing or origin not listed (the #1 cause).
+- **403 SignatureDoesNotMatch** → PUT `Content-Type` ≠ signed value, wrong key/secret, or clock skew.
+- **403 / expired** → URL older than the 15-min TTL → request a fresh presign.
+- **Upload OK but file won't display** → no public domain/CDN attached, or wrong stored `Content-Type`.
 
 ## Notes / decisions
 - **Keys are server-generated** (`proof/{orderId}/{uuid}.{ext}`) — clients can't choose bucket paths.
