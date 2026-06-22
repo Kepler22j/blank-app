@@ -1,7 +1,7 @@
 // order module — guest-checkout merit order. Creates/finds user, order, items,
 // and the first status log atomically in one transaction. Server computes totals.
 import { z } from 'zod';
-import { withTransaction } from '../../lib/db';
+import { withTransaction, query } from '../../lib/db';
 import { computeTotals } from '../../lib/totals.js';
 import { logger } from '../../lib/logger';
 
@@ -60,4 +60,26 @@ export async function createOrder(input: unknown): Promise<{ id: string; status:
     logger.info({ orderId: order.id, ritual: data.ritual, totalAmount }, 'order.created');
     return { id: order.id, status: order.status, totalAmount: order.total_amount };
   });
+}
+
+// Read an order + its items + status timeline (for the /track page). null if not found.
+export async function getOrder(id: string) {
+  const orders = await query(
+    `SELECT id, ritual::text AS ritual, items_amount, delivery_fee, service_fee,
+            total_amount, name_on_slip, status::text AS status, created_at
+       FROM orders WHERE id = $1`,
+    [id],
+  );
+  const order = orders[0];
+  if (!order) return null;
+  const items = await query(
+    `SELECT item_name, quantity, price FROM order_items WHERE order_id = $1`,
+    [id],
+  );
+  const timeline = await query(
+    `SELECT status::text AS status, note, created_at FROM order_status_logs
+       WHERE order_id = $1 ORDER BY created_at ASC`,
+    [id],
+  );
+  return { order, items, timeline };
 }

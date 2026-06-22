@@ -1,0 +1,85 @@
+---
+const year = new Date().getFullYear();
+---
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ติดตามงานบุญ — WorksBoon</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&family=Noto+Serif+Thai:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root{--gold:#c79a3a;--maroon:#7a1f2b;--ink:#1c1410;}
+    body{font-family:'Sarabun',system-ui,sans-serif;color:var(--ink);background:radial-gradient(1200px 500px at 50% -10%,#fff3d6,transparent 60%),linear-gradient(180deg,#fbf4e6,#f3e7cf);}
+    .serif{font-family:'Noto Serif Thai',serif}
+  </style>
+</head>
+<body class="min-h-screen">
+  <main class="max-w-md mx-auto px-5 py-10">
+    <a href="/" class="text-sm text-stone-500">← กลับหน้าแรก</a>
+    <h1 class="text-2xl font-bold serif text-[var(--maroon)] mt-3 text-center">🛵 ติดตามงานบุญ</h1>
+    <p class="text-center text-stone-600 text-sm mt-1">ดูสถานะการทำบุญแทนของคุณแบบเรียลไทม์</p>
+
+    <div id="finder" class="mt-4 flex gap-2">
+      <input id="oid" placeholder="เลขที่ออเดอร์ (order id)" class="flex-1 rounded-lg border border-stone-300 px-3 py-2 text-sm" />
+      <button id="go" class="bg-[var(--maroon)] text-white px-4 py-2 rounded-lg text-sm font-semibold">ดู</button>
+    </div>
+    <div id="msg" class="mt-2 text-sm text-stone-500"></div>
+
+    <div id="card" class="hidden mt-4 bg-white/85 rounded-2xl ring-1 ring-amber-200 p-5"></div>
+    <div id="timeline" class="hidden mt-4 bg-white/70 rounded-2xl ring-1 ring-amber-200 p-5"></div>
+
+    <footer class="text-center text-xs text-stone-400 py-8">© {year} WorksBoon</footer>
+  </main>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const baht = (s) => (Number(s || 0) / 100).toLocaleString('th-TH', { style: 'currency', currency: 'THB' });
+    const dt = (s) => { try { return new Date(s).toLocaleString('th-TH'); } catch { return s; } };
+    const STATUS = {
+      created: ['📝', 'รับออเดอร์แล้ว'], paid: ['💳', 'ชำระเงินแล้ว'], buying: ['🛒', 'กำลังจัดซื้อของ'],
+      en_route: ['🛵', 'กำลังไปวัด'], at_temple: ['🛕', 'ถึงวัดแล้ว'], offered: ['🙏', 'ถวายเรียบร้อย'],
+      completed: ['✅', 'สำเร็จ'], failed: ['⚠️', 'ไม่สำเร็จ'], refunded: ['↩️', 'คืนเงินแล้ว'], cancelled: ['🚫', 'ยกเลิก'],
+    };
+    const ic = (s) => (STATUS[s] ? STATUS[s][0] : '•');
+    const lab = (s) => (STATUS[s] ? STATUS[s][1] : s);
+
+    async function load(id) {
+      if (!id) { $('msg').textContent = 'ใส่เลขที่ออเดอร์'; return; }
+      $('msg').textContent = 'กำลังโหลด...';
+      let res;
+      try { res = await fetch('/api/orders/' + encodeURIComponent(id)); }
+      catch { $('msg').textContent = 'เชื่อมต่อไม่ได้'; return; }
+      if (res.status === 404) { $('msg').textContent = 'ไม่พบออเดอร์นี้'; return; }
+      if (res.status === 400) { $('msg').textContent = 'รูปแบบเลขที่ออเดอร์ไม่ถูกต้อง'; return; }
+      if (!res.ok) { $('msg').textContent = 'ระบบขัดข้อง (DB อาจยังไม่พร้อม)'; return; }
+      $('msg').textContent = '';
+      render(await res.json());
+    }
+
+    function render(d) {
+      const o = d.order || {}, items = d.items || [], tl = d.timeline || [];
+      $('card').innerHTML =
+        '<div class="flex justify-between items-baseline"><div class="font-bold text-[var(--maroon)]">' + ic(o.status) + ' ' + lab(o.status) + '</div><div class="text-xs text-stone-500">#' + String(o.id || '').slice(0, 8) + '</div></div>' +
+        '<div class="text-sm text-stone-600 mt-1">พิธี: ' + (o.ritual || '-') + '</div>' +
+        '<div class="text-sm">ยอดรวม: <b>' + baht(o.total_amount) + '</b></div>' +
+        (o.name_on_slip ? '<div class="text-sm text-stone-500">ชื่อบนใบ: ' + o.name_on_slip + '</div>' : '') +
+        (items.length ? ('<div class="mt-2 text-sm"><div class="text-stone-500">รายการ:</div>' + items.map((i) => '<div>• ' + i.item_name + ' ×' + i.quantity + ' — ' + baht(i.price * i.quantity) + '</div>').join('') + '</div>') : '');
+      $('card').classList.remove('hidden');
+
+      $('timeline').innerHTML =
+        '<div class="text-sm font-semibold text-stone-600 mb-3">สถานะการทำบุญ</div>' +
+        (tl.length
+          ? tl.map((e) => '<div class="flex gap-3 pb-3"><div class="text-lg">' + ic(e.status) + '</div><div><div class="text-sm font-medium">' + lab(e.status) + '</div>' + (e.note ? '<div class="text-xs text-stone-500">' + e.note + '</div>' : '') + '<div class="text-xs text-stone-400">' + dt(e.created_at) + '</div></div></div>').join('')
+          : '<div class="text-sm text-stone-400">ยังไม่มีอัปเดต</div>');
+      $('timeline').classList.remove('hidden');
+    }
+
+    $('go').addEventListener('click', () => { const v = $('oid').value.trim(); history.replaceState(null, '', '?id=' + encodeURIComponent(v)); load(v); });
+    $('oid').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('go').click(); });
+    const pre = new URLSearchParams(location.search).get('id');
+    if (pre) { $('oid').value = pre; load(pre); }
+  </script>
+</body>
+</html>
