@@ -47,7 +47,7 @@ const year = new Date().getFullYear();
     const badge = (e) => (e.verify ? ' <span class="text-amber-600" title="ยืนยันวันที่">⚠️</span>' : '');
     const speakText = (e) =>
       e.event + ' วันที่ ' + formatThaiDate(e.date) + '. แนะนำ ' + (e.temple || '') +
-      '. พิธี ' + (e.ritual || '') + '. ' + (e.benefit || '');
+      '. พิธี ' + (e.ritual || '') + '. ' + (e.product ? ('ของแนะนำ ' + e.product + '. ') : '') + (e.benefit || '');
 
     const tc = document.getElementById('todayCard');
     const hero = today || upcoming[0];
@@ -58,8 +58,9 @@ const year = new Date().getFullYear();
         '<div class="text-xs uppercase tracking-wide text-[var(--gold)] font-semibold">' + when + '</div>' +
         '<div class="text-xl font-bold serif text-[var(--maroon)] mt-1">' + hero.event + badge(hero) + '</div>' +
         '<div class="text-sm text-stone-500">' + formatThaiDate(hero.date) + ' · ' + (hero.tradition || '') + '</div>' +
-        '<div class="mt-3 text-sm"><b>วัดที่แนะนำ:</b> ' + (hero.temple || '-') + '</div>' +
+        '<div class="mt-3 text-sm"><b>วัดที่แนะนำ:</b> ' + (hero.templeUrl ? '<a class="text-[var(--maroon)] underline" target="_blank" rel="noopener" href="' + hero.templeUrl + '">' + (hero.temple || 'ดูแผนที่') + '</a>' : (hero.temple || '-')) + '</div>' +
         '<div class="text-sm"><b>พิธี:</b> ' + (hero.ritual || '-') + '</div>' +
+        (hero.product ? '<div class="text-sm">🕯️ <b>แนะนำ:</b> ' + hero.product + '</div>' : '') +
         '<div class="text-sm text-stone-700 mt-1">' + (hero.benefit || '') + '</div>' +
         '<button id="listenHero" class="mt-3 w-full bg-[var(--gold)] text-white font-semibold py-2.5 rounded-xl">🔊 อ่านให้ฟัง</button>' +
         '<button class="mt-2 w-full bg-[var(--maroon)] text-white font-semibold py-2.5 rounded-xl">' + (hero.cta || 'ใช้โทเค็นฟรี') + '</button>';
@@ -76,7 +77,7 @@ const year = new Date().getFullYear();
           '<div class="font-semibold">' + e.event + badge(e) + '</div>' +
           '<div class="text-xs text-stone-500 whitespace-nowrap">' + formatThaiDate(e.date) + '</div>' +
         '</div>' +
-        '<div class="text-[13px] text-stone-600 mt-1">' + (e.ritual || '') + (e.temple ? (' · ' + e.temple) : '') + '</div>' +
+        '<div class="text-[13px] text-stone-600 mt-1">' + (e.ritual || '') + (e.temple ? (' · ' + e.temple) : '') + (e.product ? (' · 🕯️ ' + e.product) : '') + '</div>' +
         '<button data-i="' + i + '" class="listenItem mt-2 text-xs text-[var(--maroon)] underline">🔊 อ่านให้ฟัง</button>' +
       '</div>').join('');
     le.querySelectorAll('.listenItem').forEach((b) =>
