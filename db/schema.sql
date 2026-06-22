@@ -428,6 +428,23 @@ CREATE TABLE IF NOT EXISTS leads (
 CREATE INDEX IF NOT EXISTS idx_leads_created ON leads(created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_leads_status  ON leads(status);
 
+-- =====================================================================
+-- idempotency_keys — make irreversible POSTs (orders/payments) safe to retry
+-- Same key + same payload => replay stored response; different payload => conflict.
+-- =====================================================================
+CREATE TABLE IF NOT EXISTS idempotency_keys (
+    id            UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    idem_key      TEXT NOT NULL,
+    endpoint      TEXT NOT NULL,
+    request_hash  TEXT NOT NULL,
+    status_code   INTEGER,
+    response_json JSONB,
+    created_at    TIMESTAMPTZ NOT NULL DEFAULT now(),
+    expires_at    TIMESTAMPTZ NOT NULL DEFAULT (now() + interval '24 hours'),
+    UNIQUE (idem_key, endpoint)
+);
+CREATE INDEX IF NOT EXISTS idx_idem_expires ON idempotency_keys(expires_at);
+
 
 COMMIT;
 

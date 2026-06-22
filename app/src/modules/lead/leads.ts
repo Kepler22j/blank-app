@@ -14,9 +14,8 @@ export const LeadInput = z.object({
 });
 export type LeadInput = z.infer<typeof LeadInput>;
 
-export async function createLead(input: unknown): Promise<{ id: string }> {
-  const data = LeadInput.parse(input);
-  // Parameterized SQL — never string-concat user input.
+// Insert an already-validated lead (parameterized SQL — never string-concat).
+export async function insertLead(data: LeadInput): Promise<{ id: string }> {
   const rows = await query<{ id: string }>(
     `INSERT INTO leads (name, contact, ritual, note, consent, source)
      VALUES ($1, $2, $3, $4, $5, $6)
@@ -27,4 +26,8 @@ export async function createLead(input: unknown): Promise<{ id: string }> {
   // Log non-PII only (no name/contact) for PDPA hygiene.
   logger.info({ leadId: id, ritual: data.ritual, source: data.source }, 'lead.created');
   return { id };
+}
+
+export async function createLead(input: unknown): Promise<{ id: string }> {
+  return insertLead(LeadInput.parse(input));
 }
