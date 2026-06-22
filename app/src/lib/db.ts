@@ -26,3 +26,19 @@ export async function query<T = any>(text: string, params: unknown[] = []): Prom
   const { rows } = await getPool().query(text, params as any[]);
   return rows as T[];
 }
+
+// Run fn inside a single transaction (BEGIN/COMMIT; ROLLBACK on throw).
+export async function withTransaction<T>(fn: (client: pg.PoolClient) => Promise<T>): Promise<T> {
+  const client = await getPool().connect();
+  try {
+    await client.query('BEGIN');
+    const result = await fn(client);
+    await client.query('COMMIT');
+    return result;
+  } catch (e) {
+    await client.query('ROLLBACK');
+    throw e;
+  } finally {
+    client.release();
+  }
+}
