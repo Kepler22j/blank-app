@@ -8,7 +8,8 @@
     "build": "astro build",
     "preview": "astro preview",
     "db:push": "node scripts/db-push.mjs",
-    "db:check": "node scripts/db-check.mjs"
+    "db:check": "node scripts/db-check.mjs",
+    "test": "node --test tests/"
   },
   "dependencies": {
     "@astrojs/node": "^8.3.4",
