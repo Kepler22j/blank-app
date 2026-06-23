@@ -81,5 +81,10 @@ export async function getOrder(id: string) {
        WHERE order_id = $1 ORDER BY created_at ASC`,
     [id],
   );
-  return { order, items, timeline };
+  const media = await query(
+    `SELECT type::text AS type, url, captured_at, created_at FROM media
+       WHERE order_id = $1 ORDER BY created_at ASC`,
+    [id],
+  );
+  return { order, items, timeline, media };
 }

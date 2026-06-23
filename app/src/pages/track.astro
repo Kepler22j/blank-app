@@ -29,6 +29,7 @@ const year = new Date().getFullYear();
 
     <div id="card" class="hidden mt-4 bg-white/85 rounded-2xl ring-1 ring-amber-200 p-5"></div>
     <div id="timeline" class="hidden mt-4 bg-white/70 rounded-2xl ring-1 ring-amber-200 p-5"></div>
+    <div id="proof" class="hidden mt-4 bg-white/70 rounded-2xl ring-1 ring-amber-200 p-5"></div>
 
     <footer class="text-center text-xs text-stone-400 py-8">© {year} WorksBoon</footer>
   </main>
@@ -74,6 +75,12 @@ const year = new Date().getFullYear();
           ? tl.map((e) => '<div class="flex gap-3 pb-3"><div class="text-lg">' + ic(e.status) + '</div><div><div class="text-sm font-medium">' + lab(e.status) + '</div>' + (e.note ? '<div class="text-xs text-stone-500">' + e.note + '</div>' : '') + '<div class="text-xs text-stone-400">' + dt(e.created_at) + '</div></div></div>').join('')
           : '<div class="text-sm text-stone-400">ยังไม่มีอัปเดต</div>');
       $('timeline').classList.remove('hidden');
+
+      const media = d.media || [];
+      $('proof').innerHTML = media.length
+        ? '<div class="text-sm font-semibold text-stone-600 mb-2">หลักฐาน (proof)</div>' + media.map((m) => '<div class="text-sm">📎 ' + m.type + (m.captured_at ? (' · ' + dt(m.captured_at)) : '') + '</div>').join('')
+        : '';
+      $('proof').classList.toggle('hidden', media.length === 0);
     }
 
     $('go').addEventListener('click', () => { const v = $('oid').value.trim(); history.replaceState(null, '', '?id=' + encodeURIComponent(v)); load(v); });
