@@ -1,0 +1,98 @@
+---
+const year = new Date().getFullYear();
+---
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ทำบุญแทน — งานบุญ (WorksBoon)</title>
+  <meta name="description" content="เลือกชุดบุญ เราไปทำบุญแทนถึงวัด แล้วส่งรูป/วิดีโอ + ใบเสร็จเป็นหลักฐานกลับให้คุณ" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&family=Noto+Serif+Thai:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root{--gold:#c79a3a;--maroon:#7a1f2b;--ink:#1c1410;}
+    body{font-family:'Sarabun',system-ui,sans-serif;color:var(--ink);background:radial-gradient(1200px 500px at 50% -10%,#fff3d6,transparent 60%),linear-gradient(180deg,#fbf4e6,#f3e7cf);}
+    .serif{font-family:'Noto Serif Thai',serif}
+  </style>
+</head>
+<body class="min-h-screen">
+  <main class="max-w-md mx-auto px-5 py-10">
+    <a href="/" class="text-sm text-stone-500">← กลับหน้าแรก</a>
+    <h1 class="text-2xl font-bold serif text-[var(--maroon)] mt-3 text-center">🙏 ทำบุญแทน</h1>
+    <p class="text-center text-stone-600 text-sm mt-1">เลือกชุดบุญ — เราไปทำให้ถึงวัด แล้วส่ง <b>รูป/วิดีโอ + ใบเสร็จ</b> เป็นหลักฐานกลับให้คุณ</p>
+
+    <div id="packages" class="mt-4 space-y-2"></div>
+    <div id="summary" class="hidden mt-4 bg-amber-50 rounded-2xl ring-1 ring-amber-200 p-4 text-sm space-y-1"></div>
+
+    <form id="orderForm" class="mt-4 grid gap-3">
+      <input name="name" placeholder="ชื่อของคุณ" required class="rounded-xl border border-stone-300 px-4 py-3" />
+      <input name="contact" placeholder="LINE ID หรือ เบอร์โทร" required class="rounded-xl border border-stone-300 px-4 py-3" />
+      <input name="nameOnSlip" placeholder="ชื่อบนใบอนุโมทนา (ไม่บังคับ)" class="rounded-xl border border-stone-300 px-4 py-3" />
+      <label class="flex items-start gap-2 text-xs text-stone-500"><input type="checkbox" id="consent" required class="mt-1" /><span>ยินยอมให้เก็บข้อมูลเพื่อให้บริการ ตาม PDPA (ลบได้ทุกเมื่อ)</span></label>
+      <button type="submit" class="bg-[var(--maroon)] text-white font-semibold py-3 rounded-xl hover:brightness-110">ยืนยันสั่งทำบุญ</button>
+    </form>
+    <div id="msg" class="mt-2 text-sm text-stone-600 text-center"></div>
+    <p class="mt-3 text-[11px] text-stone-400">* ค่าใช้จ่ายแยกเป็น ค่าของ + ค่าจัดส่ง + ค่าบริการ — เป็นบริการรับจ้างจัดซื้อและจัดส่งเครื่องสังฆทาน/ภัตตาหารตามคำสั่ง ไม่ใช่การรับบริจาคหรือเรี่ยไร</p>
+
+    <footer class="text-center text-xs text-stone-400 py-8">© {year} งานบุญ · WorksBoon</footer>
+  </main>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const baht = (s) => (Number(s || 0) / 100).toLocaleString('th-TH', { style: 'currency', currency: 'THB' });
+
+    const PACKAGES = [
+      { id: 'sangha', ritual: 'sangha_dana', label: 'ถวายสังฆทาน', desc: 'ชุดสังฆทานถวายพระที่วัด', items: [{ name: 'ชุดสังฆทาน', quantity: 1, price: 25000 }], deliveryFee: 4000, serviceFee: 8000 },
+      { id: 'alms', ritual: 'alms', label: 'ตักบาตร', desc: 'ชุดตักบาตรตอนเช้า', items: [{ name: 'ชุดตักบาตร', quantity: 1, price: 15000 }], deliveryFee: 4000, serviceFee: 6000 },
+      { id: 'fish', ritual: 'release_fish', label: 'ปล่อยปลา', desc: 'ปล่อยปลาสะเดาะเคราะห์', items: [{ name: 'ปลาปล่อย', quantity: 1, price: 12000 }], deliveryFee: 4000, serviceFee: 5000 },
+    ];
+    let sel = PACKAGES[0];
+    const totalOf = (p) => p.items.reduce((s, i) => s + i.price * i.quantity, 0) + p.deliveryFee + p.serviceFee;
+
+    function renderPackages() {
+      $('packages').innerHTML = PACKAGES.map((p) =>
+        '<button type="button" data-id="' + p.id + '" class="pkg w-full text-left bg-white/85 rounded-2xl ring-1 ring-amber-200 p-4 ' + (p.id === sel.id ? 'ring-2 ring-[var(--maroon)]' : '') + '">' +
+        '<div class="flex justify-between"><div class="font-semibold">' + p.label + '</div><div class="font-bold text-[var(--maroon)]">' + baht(totalOf(p)) + '</div></div>' +
+        '<div class="text-xs text-stone-500">' + p.desc + '</div></button>').join('');
+      $('packages').querySelectorAll('.pkg').forEach((b) => b.addEventListener('click', () => { sel = PACKAGES.find((x) => x.id === b.dataset.id); renderPackages(); renderSummary(); }));
+    }
+    function renderSummary() {
+      const items = sel.items.map((i) => '<div class="flex justify-between"><span>' + i.name + ' ×' + i.quantity + '</span><span>' + baht(i.price * i.quantity) + '</span></div>').join('');
+      $('summary').innerHTML = '<div class="text-xs text-stone-500 mb-1">รายละเอียดค่าใช้จ่าย</div>' + items +
+        '<div class="flex justify-between"><span>ค่าจัดส่ง</span><span>' + baht(sel.deliveryFee) + '</span></div>' +
+        '<div class="flex justify-between"><span>ค่าบริการ</span><span>' + baht(sel.serviceFee) + '</span></div>' +
+        '<div class="flex justify-between font-bold text-[var(--maroon)] border-t border-amber-200 mt-1 pt-1"><span>รวม</span><span>' + baht(totalOf(sel)) + '</span></div>';
+      $('summary').classList.remove('hidden');
+    }
+
+    const newKey = () => (self.crypto && crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random());
+    let idemKey = newKey();
+
+    $('orderForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!$('consent').checked) { $('msg').textContent = 'กรุณายินยอม PDPA ก่อน'; return; }
+      const fd = new FormData(e.target);
+      const payload = {
+        name: fd.get('name'), contact: fd.get('contact'), ritual: sel.ritual,
+        nameOnSlip: fd.get('nameOnSlip') || undefined,
+        items: sel.items, deliveryFee: sel.deliveryFee, serviceFee: sel.serviceFee,
+      };
+      const btn = e.target.querySelector('button[type=submit]'); btn.disabled = true; $('msg').textContent = 'กำลังสั่งทำบุญ...';
+      try {
+        const res = await fetch('/api/orders', { method: 'POST', headers: { 'content-type': 'application/json', 'idempotency-key': idemKey }, body: JSON.stringify(payload) });
+        const d = await res.json().catch(() => ({}));
+        if (!res.ok || !d.ok) throw new Error(d.error || 'failed');
+        idemKey = newKey();
+        location.href = '/track?id=' + encodeURIComponent(d.id);
+      } catch (err) {
+        $('msg').textContent = 'สั่งทำบุญไม่สำเร็จ ลองใหม่อีกครั้งนะคะ 🙏';
+        btn.disabled = false;
+      }
+    });
+
+    renderPackages();
+    renderSummary();
+  </script>
+</body>
+</html>
