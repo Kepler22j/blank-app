@@ -6,6 +6,22 @@
 
 ---
 
+## 🏷️ Multi-brand — 1 repo, 2 แบรนด์ (อ่านก่อนสับสน)
+
+โปรเจกต์นี้คือ **โค้ดชุดเดียว** ที่ re-skin ตามโดเมนอัตโนมัติ — **ไม่แยก repo ตามโดเมน**
+
+| โดเมน | แบรนด์ | จุดเน้น |
+|-------|--------|---------|
+| `fundee.com` · `ฝันดี.com` | **ฝันดี (Fundee)** | สาย content/ดูดวง–ฝัน–เซียมซี่ |
+| `nganboon.com` · `worksboon.com` · `งานบุญ.com` | **งานบุญ (WorksBoon)** | สาย marketplace/ทำบุญแทน |
+
+- การเลือกแบรนด์ทำที่ `app/src/lib/brands.js` → `getBrand(hostname)` (มี unit tests)
+- ทุกโดเมน **ชี้มาที่ deployment เดียวกัน** ใช้ engine / API / DB ชุดเดียว (zero code duplication)
+- ⚠️ **อย่าสร้าง repo แยก** `fundee.com` กับ `nganboon.com` — จะทำให้โค้ดซ้ำ ต้องแก้ 2 ที่ และพังหลัก shared-core
+- repo เดียวที่ใช้: **`nganboon-platform`** (โฟลเดอร์/repo กลาง ไม่ผูกกับโดเมนใดโดเมนหนึ่ง)
+
+---
+
 ## โครงสร้างโปรเจกต์
 ```
 nganboon-platform/
